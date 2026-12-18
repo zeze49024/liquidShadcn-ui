@@ -1,46 +1,86 @@
-# LiquidShadcn UI
+# LiquidShadcn UI · [V1.01.0](https://github.com/zeze49024/liquidShadcn-ui/releases/tag/V1.01.0)
 
 为 [shadcn/ui](https://github.com/shadcn-ui/ui) 的按钮、按钮组、卡片和弹窗加入 Liquid Glass 材质。用一个 `glass` 属性开启玻璃效果，再按需调整模糊、染色和边缘折射。
 
 > [!WARNING]
 > **这是基于 shadcn/ui 深度改造的非官方实验性分支，稳定性仍需验证。** 目前仅适配下方列出的组件。用于生产环境前，请在目标设备上验证渲染性能、交互和文字对比度。
 
-[效果对比](#效果对比) · [运行演示](#运行演示) · [接入已有项目](#接入已有项目) · [组件示例](#组件示例) · [属性](#属性) · [材质等级](#材质等级) · [颜色](#颜色) · [常见问题](#常见问题) · [查看源码](https://github.com/zeze49024/liquidShadcn-ui/tree/cacff6df2f9344f464ddf36236a385c4d9e0af84/examples/liquid-glass)
+[效果对比](#效果对比) · [运行演示](#运行演示) · [接入已有项目](#接入已有项目) · [组件示例](#组件示例) · [属性](#属性) · [材质等级](#材质等级) · [颜色](#颜色) · [常见问题](#常见问题) · [查看源码](https://github.com/zeze49024/liquidShadcn-ui/tree/V1.01.0/examples/liquid-glass)
 
-![L3 标准蓝灰材质下的相册卡片、翻页按钮组、收藏按钮和详情入口](./examples/liquid-glass/preview.jpg)
+**数字选通透度，字母选视觉效果。** 以 `M5` 为例，数字 `5` 决定背景模糊（7.75 px）与染色浓度（42%），字母 `M` 让玻璃实时反射周围颜色。把它换成 `H5`，模糊和染色不变，同时获得动态光照与弹性反馈。
+
+> [!TIP]
+> - **推荐同一应用或网站最多选取三个数字等级**，例如用 3、5、7 分别处理工具栏、内容卡片和弹窗。字母等级按需调整，同一页面可以同时使用 L3、M3 和 H3。
+> - **为保证内容可读性，推荐选取 3 级及以上。** 1、2 级适合装饰或低信息量场景。浅色照片上的小字仍需单独检查对比度。
+> - **按钮使用带颜色的 Liquid Glass 时，推荐将染色浓度设为 50% 及以上。** 可直接选 7 级（54%），或保留原有模糊并用 `glassTint={50}` 覆盖浓度。
 
 ```tsx
-<Button glass>默认玻璃</Button>
-<Button glass="L5" glassColor="blue">保存</Button>
-<Card glass="L6" glassColor="#007AFF">相册</Card>
+<Button glass="L3">工具栏</Button>
+<Card glass="M5">相册</Card>
+<Button glass="H7" glassColor="blue">保存</Button>
 ```
 
 ## 效果对比
 
-以下是同一张山湖照片上的实机截图。背景、卡片位置、蓝灰色（`slate`）和 25% 折射强度均相同。观察卡片左侧的山脊，可以看出模糊如何消除纹理。观察右侧的树林，可以看出染色如何改变表面明暗。
+![同一山湖背景上的 L3、M3、H3 玻璃卡片和按钮](./examples/liquid-glass/docs/quality-3.jpg)
 
-| L1 · 清透 | L2 · 轻透 | L3 · 标准 |
+### 字母等级决定哪些效果
+
+| 系列 | 可见效果 | 怎么体验 | 适用场景 |
+| --- | --- | --- | --- |
+| **L · Low（低配）** | 保留 V1.00.0 的折射、染色、基础高光与按需刷新的反射 | 观察山脊穿过圆角时的弯曲 | 静态背景、重复出现的控件 |
+| **M · Medium（中配）** | 增强环境色反射和表面高光，默认逐帧采样，取消反射等待和渐变 | 切换日出和海浪，比较玻璃边缘的暖色与冷色 | 导航栏、照片上的卡片 |
+| **H · High（高配）** | 在 M 的基础上加强动态光照，加入约 2% 悬停膨胀、拖拽形变、回弹和相邻按钮融合 | 移动指针，再按住按钮拖动。把按钮间距从 12 px 拉到 0，观察两颗按钮的连接处 | 重点操作、浮动控件、可拖动卡片 |
+
+静态截图主要展示通透度与高光。要看动态差异，请[运行演示](#运行演示)，选择「三档对比」。三列使用相同的背景裁切、色板和数字等级。下方 FPS 是页面动画帧回调速率，不能代表某一档单独的 GPU 性能。
+
+<details>
+<summary>展开查看其余八组对比图（每行从左到右为 Low、Medium、High）</summary>
+
+**1 级 · 清透**
+
+![L1、M1、H1 同图对比](./examples/liquid-glass/docs/quality-1.jpg)
+
+**2 级 · 轻透**
+
+![L2、M2、H2 同图对比](./examples/liquid-glass/docs/quality-2.jpg)
+
+**4 级 · 柔雾**
+
+![L4、M4、H4 同图对比](./examples/liquid-glass/docs/quality-4.jpg)
+
+**5 级 · 中雾**
+
+![L5、M5、H5 同图对比](./examples/liquid-glass/docs/quality-5.jpg)
+
+**6 级 · 浓雾**
+
+![L6、M6、H6 同图对比](./examples/liquid-glass/docs/quality-6.jpg)
+
+**7 级 · 深雾**
+
+![L7、M7、H7 同图对比](./examples/liquid-glass/docs/quality-7.jpg)
+
+**8 级 · 厚雾**
+
+![L8、M8、H8 同图对比](./examples/liquid-glass/docs/quality-8.jpg)
+
+**9 级 · 重雾**
+
+![L9、M9、H9 同图对比](./examples/liquid-glass/docs/quality-9.jpg)
+
+</details>
+
+### 数字等级怎么选
+
+| 数字 | 视觉特点 | 建议用途 |
 | --- | --- | --- |
-| ![L1 清透相册与按钮](./examples/liquid-glass/docs/l1.jpg) | ![L2 轻透相册与按钮](./examples/liquid-glass/docs/l2.jpg) | ![L3 标准相册与按钮](./examples/liquid-glass/docs/l3.jpg) |
+| 1–2 | 纹理清晰，背景对前景影响最大 | 装饰、低信息量图形，避免承载正文 |
+| 3–4 | 保留场景轮廓，减轻小纹理干扰 | 工具栏、天气信息、短标题 |
+| 5–6 | 背景逐渐柔化，色相更明显 | 相册、带说明文字的卡片 |
+| 7–9 | 默认染色浓度达到 54%–72% | 染色按钮、弹窗、阅读面板 |
 
-| L4 · 柔雾 | L5 · 中雾 | L6 · 浓雾 |
-| --- | --- | --- |
-| ![L4 柔雾相册与按钮](./examples/liquid-glass/docs/l4.jpg) | ![L5 中雾相册与按钮](./examples/liquid-glass/docs/l5.jpg) | ![L6 浓雾相册与按钮](./examples/liquid-glass/docs/l6.jpg) |
-
-| L7 · 深雾 | L8 · 厚雾 | L9 · 重雾 |
-| --- | --- | --- |
-| ![L7 深雾相册与按钮](./examples/liquid-glass/docs/l7.jpg) | ![L8 厚雾相册与按钮](./examples/liquid-glass/docs/l8.jpg) | ![L9 重雾相册与按钮](./examples/liquid-glass/docs/l9.jpg) |
-
-### 怎么选择等级
-
-| 使用场景 | 建议起点 | 调整时看哪里 |
-| --- | --- | --- |
-| 照片上的收藏按钮、图标、短标签 | L1–L2 | 把按钮放在最亮和最暗的区域各看一次，确认轮廓清楚 |
-| 相册操作栏、天气卡片 | L3–L4 | 看小字号说明能否读清，再检查背景是否还保留轮廓 |
-| 带标题和几行正文的卡片 | L5–L6 | 让树叶、建筑等密集细节退到文字后方 |
-| 详情弹窗、需要集中阅读的面板 | L7–L9 | 用最长一段正文测试，同时检查次要文字和关闭按钮 |
-
-这些是选型建议。实际的可读性还取决于背景、色板和文字颜色。想保留更多细节时，先降低模糊。想让文字和背景分开时，可以先调整染色浓度，再选择更深或更浅的色相。
+例如相册只用 **3、5、7** 三个数字。列表工具栏用 L3，普通卡片用 M5，详情弹窗用 M7，收藏按钮用 H7。想给收藏按钮减少动效时可换成 M7，继续沿用原本的 12 px 模糊和 54% 染色。
 
 ## 运行演示
 
@@ -53,7 +93,7 @@ npm ci
 npm run dev
 ```
 
-打开终端输出的本地地址。先用底部缩略图切换背景，也可以选择一张本地图片。点击顶部的 **L1–L9** 对比通透度，再打开 **材质调节** 选择颜色。切换等级会保留颜色和手动设置的折射强度。
+打开终端输出的本地地址。默认进入「三档对比」，切换到「组件」或「天气卡片」后可单独选择 L、M、H。先用底部缩略图切换背景，也可以选择一张本地图片。点击顶部的 **1–9** 对比通透度，再打开 **材质调节** 选择颜色。切换等级会保留颜色和手动设置的折射强度。
 
 | [材质调节面板](./examples/liquid-glass/palette.jpg) | [详情弹窗](./examples/liquid-glass/dialog.jpg) |
 | --- | --- |
@@ -67,7 +107,7 @@ npm run dev
 2. **选一档作为基准。** 默认是 L3。点击「材质调节」查看等级名称、当前色值和三个数值。单独拖动模糊或染色滑杆后，如果数值不再匹配任一预设，面板会显示「自定义」。
 3. **验证不同尺寸。** 先看相册卡片，再看窄小的箭头按钮组、爱心按钮和文字按钮。点击「查看详情」检查同一套参数在弹窗上的效果。按 Esc 可以返回触发按钮。
 4. **验证动态效果。** 切到天气卡片，把玻璃拖过纹理明显的位置。两个视图共用参数。天气信息是静态示例，收藏操作只保存在当前页面。
-5. **记录参数。** 把面板里的色值和百分数填入下方组件属性。点击「恢复默认并居中」会恢复 L3、蓝灰色、25% 折射和卡片初始位置，保留当前背景。
+5. **记录参数。** 把面板里的色值和百分数填入下方组件属性。点击「恢复默认并居中」会恢复默认 3 级、蓝灰色、25% 折射和卡片初始位置，保留当前背景。
 
 <details>
 <summary>查看天气卡片与窄屏布局</summary>
@@ -83,9 +123,9 @@ npm run dev
 本项目采用 React 19、TypeScript、Tailwind CSS 4 和 Radix。当前通过复制源码接入，官方 shadcn CLI 安装的同名组件不包含这里的 `glass` 属性。
 
 1. 在已配置 shadcn/ui 的项目中确认 `@/` 指向源码目录，保留主题样式和 `@/lib/utils` 中的 `cn`。
-2. 复制 [渲染引擎及其许可证](https://github.com/zeze49024/liquidShadcn-ui/tree/cacff6df2f9344f464ddf36236a385c4d9e0af84/examples/liquid-glass/src/components/liquid-glass) 到 `components/liquid-glass/`，复制 [glass-levels.ts](https://github.com/zeze49024/liquidShadcn-ui/blob/cacff6df2f9344f464ddf36236a385c4d9e0af84/examples/liquid-glass/src/lib/glass-levels.ts) 和 [glass-colors.ts](https://github.com/zeze49024/liquidShadcn-ui/blob/cacff6df2f9344f464ddf36236a385c4d9e0af84/examples/liquid-glass/src/lib/glass-colors.ts) 到 `lib/`。
-3. 从 [组件目录](https://github.com/zeze49024/liquidShadcn-ui/tree/cacff6df2f9344f464ddf36236a385c4d9e0af84/examples/liquid-glass/src/components/ui) 复制 `glass.tsx` 和所需组件到 `components/ui/`。按钮组还依赖 `separator.tsx`，弹窗依赖 `button.tsx`。已有同名组件时请合并改动，以保留本地定制。
-4. 按需补齐依赖，版本可参考 [package.json](https://github.com/zeze49024/liquidShadcn-ui/blob/cacff6df2f9344f464ddf36236a385c4d9e0af84/examples/liquid-glass/package.json)。
+2. 复制 [渲染引擎及其许可证](https://github.com/zeze49024/liquidShadcn-ui/tree/V1.01.0/examples/liquid-glass/src/components/liquid-glass) 到 `components/liquid-glass/`，复制 [glass-levels.ts](https://github.com/zeze49024/liquidShadcn-ui/blob/V1.01.0/examples/liquid-glass/src/lib/glass-levels.ts) 和 [glass-colors.ts](https://github.com/zeze49024/liquidShadcn-ui/blob/V1.01.0/examples/liquid-glass/src/lib/glass-colors.ts) 到 `lib/`，同时复制 `lib/glass-drag.ts`。
+3. 从 [组件目录](https://github.com/zeze49024/liquidShadcn-ui/tree/V1.01.0/examples/liquid-glass/src/components/ui) 复制 `glass.tsx`、`high-layer.tsx` 和所需组件到 `components/ui/`。按钮组还依赖 `separator.tsx`，弹窗依赖 `button.tsx`。已有同名组件时请合并改动，以保留本地定制。
+4. 按需补齐依赖，版本可参考 [package.json](https://github.com/zeze49024/liquidShadcn-ui/blob/V1.01.0/examples/liquid-glass/package.json)。
 
 ```bash
 npm install radix-ui lucide-react class-variance-authority clsx tailwind-merge
@@ -101,12 +141,14 @@ src/
 │   ├── liquid-glass/       渲染引擎、背景采样和许可证
 │   └── ui/
 │       ├── glass.tsx       公共属性、预设解析和通用容器
+│       ├── high-layer.tsx  H 级动态光照与交互
 │       ├── button.tsx
 │       ├── button-group.tsx
 │       ├── separator.tsx
 │       ├── card.tsx
 │       └── dialog.tsx
 └── lib/
+    ├── glass-drag.ts       拖拽阻力和回弹
     ├── glass-levels.ts     九档参数和默认折射强度
     ├── glass-colors.ts     色板标识、中文名称和 HEX 值
     └── utils.ts            cn 工具函数
@@ -144,6 +186,23 @@ export function GlassCheck() {
 
 ## 组件示例
 
+### 染色按钮
+
+下面两种蓝色按钮都使用 `blue`（`#155DFC`）。第一种保留 5 级的 7.75 px 模糊，单独把染色提高到 50%。第二种沿用 7 级的 12 px 模糊与 54% 染色。设置的是染色浓度，不要给整个按钮设置 `opacity`，否则文字与图标也会一起变淡。
+
+```tsx
+import { Button } from "@/components/ui/button"
+
+export function TintedActions() {
+  return (
+    <div className="flex gap-3">
+      <Button glass="M5" glassColor="blue" glassTint={50}>存为草稿</Button>
+      <Button glass="H7" glassColor="blue">发布</Button>
+    </div>
+  )
+}
+```
+
 ### Button · 图标、状态与链接
 
 按钮继续支持 `variant`、`size`、`disabled`、`asChild` 和原生事件。示例用 `aria-pressed` 表达收藏状态，图标按钮用 `aria-label` 提供可读名称。链接通过 `asChild` 保留锚点语义。
@@ -162,7 +221,7 @@ export function FavoriteButton() {
     <div className="flex items-center gap-3">
       <Button
         type="button"
-        glass="L4"
+        glass="H7"
         glassColor={saved ? "rose" : "slate"}
         size="icon"
         className="rounded-full"
@@ -192,8 +251,8 @@ export function GalleryActions() {
   return (
     <div className="flex items-center gap-3">
       <Button variant="outline">取消</Button>
-      <Button glass="L5" glassColor="blue">保存</Button>
-      <ButtonGroup glass="L4" glassColor="teal" aria-label="翻页">
+      <Button glass="M5" glassColor="blue" glassTint={50}>保存</Button>
+      <ButtonGroup glass="M7" glassColor="teal" aria-label="翻页">
         <Button variant="ghost">上一张</Button>
         <ButtonGroupSeparator />
         <Button variant="ghost">下一张</Button>
@@ -285,16 +344,20 @@ export function SharedMaterial() {
 
 ## 属性
 
-[共享材质实现](https://github.com/zeze49024/liquidShadcn-ui/blob/cacff6df2f9344f464ddf36236a385c4d9e0af84/examples/liquid-glass/src/components/ui/glass.tsx) · [完整交互示例](https://github.com/zeze49024/liquidShadcn-ui/blob/cacff6df2f9344f464ddf36236a385c4d9e0af84/examples/liquid-glass/src/samples.tsx)
+[共享材质实现](https://github.com/zeze49024/liquidShadcn-ui/blob/V1.01.0/examples/liquid-glass/src/components/ui/glass.tsx) · [完整交互示例](https://github.com/zeze49024/liquidShadcn-ui/blob/V1.01.0/examples/liquid-glass/src/samples.tsx)
 
 | 属性 | 类型或取值 | 默认行为 |
 | --- | --- | --- |
-| `glass` | 布尔值或 `"L1"` 至 `"L9"` | 四个适配组件默认关闭，`true` 采用 L3 |
+| `glass` | 布尔值或 `L1–L9`、`M1–M9`、`H1–H9` | 四个适配组件默认关闭，`true` 采用 L3 |
 | `glassColor` | 预设色名、`#RGB` 或 `#RRGGBB` | `slate` · `#29384A` |
 | `glassBlur` | 数值，单位 px | 跟随等级 |
 | `glassTint` | 0–100，单位 % | 跟随等级 |
 | `glassRefraction` | 非负数，单位 % | 25，表示视觉强度 |
-| `glassLive` | 布尔值 | 默认关闭，拖动组件或背景持续变化时可开启 |
+| `glassLive` | 布尔值 | L 默认关闭，M、H 默认开启。显式传入 `false` 可以减少持续采样 |
+| `glassDispersion` | 非负数 | 覆盖边缘色散，L、M、H 分别为 0.08、0.12、0.17 |
+| `glassCaustics` | 布尔值 | 传入 `false` 可关闭模拟焦散 |
+| `glassElastic` | 布尔值 | H 默认开启，设为 `false` 可关闭弹性及按钮融合 |
+| `glassBackdrop` | CSS 选择器 | 限定采样的祖先容器，对比页按各列分别采样 |
 
 通用容器 `Glass` 默认启用材质，支持 `level` 和 `color` 简写。单独传入的模糊、染色和折射数值优先，包括 `0`。百分数直接传数字，例如 `glassTint={42}` 表示 42%。
 
@@ -316,19 +379,19 @@ export function SharedMaterial() {
 
 ## 材质等级
 
-等级只改变背景模糊和染色浓度。九档的默认折射强度均为 **25%**。
+数字等级只改变背景模糊和染色浓度。九档的默认折射强度均为 **25%**。
 
 | 等级 | 名称 | 背景模糊 | 染色浓度 |
 | --- | --- | ---: | ---: |
-| L1 | 清透 | 0 px | 6% |
-| L2 | 轻透 | 0.75 px | 13% |
-| L3 | 标准 | 1.75 px | 22% |
-| L4 | 柔雾 | 5 px | 34% |
-| L5 | 中雾 | 7.75 px | 42% |
-| L6 | 浓雾 | 12 px | 48% |
-| L7 | 深雾 | 12 px | 54% |
-| L8 | 厚雾 | 12.25 px | 64% |
-| L9 | 重雾 | 14 px | 72% |
+| L1 / M1 / H1 | 清透 | 0 px | 6% |
+| L2 / M2 / H2 | 轻透 | 0.75 px | 13% |
+| L3 / M3 / H3 | 标准 | 1.75 px | 22% |
+| L4 / M4 / H4 | 柔雾 | 5 px | 34% |
+| L5 / M5 / H5 | 中雾 | 7.75 px | 42% |
+| L6 / M6 / H6 | 浓雾 | 12 px | 48% |
+| L7 / M7 / H7 | 深雾 | 12 px | 54% |
+| L8 / M8 / H8 | 厚雾 | 12.25 px | 64% |
+| L9 / M9 / H9 | 重雾 | 14 px | 72% |
 
 ### 两组适合做对照的档位
 
@@ -347,7 +410,7 @@ export function SharedMaterial() {
 | `silver` | 银灰 `#A8B1BD` | `teal` | 青碧 `#08A5A1` |
 | `ivory` | 象牙白 `#FFF1D8` | `ice` | 冰蓝 `#67DEFF` |
 | `white` | 雪白 `#FFFFFF` | `sky` | 天蓝 `#299AF6` |
-| `red` | 樱桃红 `#DB234D` | `blue` | 钴蓝 `#285AED` |
+| `red` | 樱桃红 `#DB234D` | `blue` | 钴蓝 `#155DFC` |
 | `coral` | 珊瑚 `#FF685E` | `indigo` | 靛蓝 `#4036B5` |
 | `orange` | 橘橙 `#F98419` | `violet` | 紫罗兰 `#8547EB` |
 | `amber` | 琥珀 `#E5A213` | `lavender` | 薰衣草 `#C39CFF` |
@@ -371,7 +434,7 @@ export function SharedMaterial() {
 | 折射 | 穿过边缘的线条发生弯曲 | 山脊、窗框、道路标线 |
 | 实时采样 | 背景变化时持续更新玻璃画面 | 拖动卡片、持续运动的背景 |
 
-静态界面可先使用默认设置。连续工具栏优先在按钮组外层启用一次玻璃。需要持续采样时，只给实际运动的表面开启 `glassLive`。测试列表或多个弹窗时，逐步增加可见玻璃数量，并在目标设备上检查滚动、拖动和窗口缩放是否顺畅。
+静态界面优先用 L 系列，连续工具栏可在按钮组外层启用一次玻璃。M、H 默认实时刷新；当页面同时显示大量控件时，可传入 `glassLive={false}` 降低开销。测试列表或多个弹窗时，逐步增加可见玻璃数量，并在目标设备上检查滚动、拖动和窗口缩放是否顺畅。
 
 ## 常见问题
 
@@ -435,7 +498,7 @@ npm run build
 
 | 检查方式 | 覆盖内容 |
 | --- | --- |
-| 自动化测试 | 九档默认参数、24 色映射、显式零值、关闭玻璃时的输出、链接语义和按钮组画布数量 |
+| 自动化测试 | 三系列 × 九档 × 24 色的 648 种组合、实时反射开关、显式零值、关闭玻璃时的输出、链接语义和按钮组画布数量 |
 | 类型与构建 | TypeScript 类型检查及 Vite 生产构建 |
 | 建议手动检查 | 本地图片切换、玻璃拖动、窄屏布局、键盘焦点、Esc 关闭弹窗、禁用 WebGL2 后的可读性 |
 
@@ -443,8 +506,8 @@ npm run build
 
 ## 来源与许可
 
-基于 [shadcn/ui](https://github.com/shadcn-ui/ui) 改造，保留 [MIT 许可证](./LICENSE.md)。渲染使用 [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass/tree/eb79ea775ff7f099145a2731c4468dc756337fbf) 的 GlassLayer 和 WebGL2 引擎，随源码保留[原作者许可证](https://github.com/zeze49024/liquidShadcn-ui/blob/cacff6df2f9344f464ddf36236a385c4d9e0af84/examples/liquid-glass/src/components/liquid-glass/LICENSE)。材质演示参考[几荷 Geometry 的讲解](https://www.bilibili.com/video/BV1t6K3zjEor/)。背景图片来源见[演示说明](https://github.com/zeze49024/liquidShadcn-ui/blob/cacff6df2f9344f464ddf36236a385c4d9e0af84/examples/liquid-glass/README.md)。
+基于 [shadcn/ui](https://github.com/shadcn-ui/ui) 改造，保留 [MIT 许可证](./LICENSE.md)。渲染使用 [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass/tree/eb79ea775ff7f099145a2731c4468dc756337fbf) 的 GlassLayer 和 WebGL2 引擎，随源码保留[原作者许可证](https://github.com/zeze49024/liquidShadcn-ui/blob/V1.01.0/examples/liquid-glass/src/components/liquid-glass/LICENSE)。材质演示参考[几荷 Geometry 的讲解](https://www.bilibili.com/video/BV1t6K3zjEor/)。背景图片来源见[演示说明](https://github.com/zeze49024/liquidShadcn-ui/blob/V1.01.0/examples/liquid-glass/README.md)。
 
 ---
 
-**最后修改时间**　2026-12-18 12:57:49（北京时间，UTC+8）
+**最后修改时间**　2026-12-18 14:11:59（北京时间，UTC+8）
