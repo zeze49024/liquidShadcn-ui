@@ -14,7 +14,9 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { GlassCard } from "@/components/liquid-glass/glass-card";
+import { Card } from "@/components/ui/card";
+import { Samples } from "./samples";
+import type { GlassLevel, GlassProps } from "@/components/ui/glass";
 import {
   defaultLevel,
   defaultRefraction,
@@ -36,12 +38,24 @@ function App() {
   const active = glassLevels.findIndex(
     ({ blur, tint }) => blur === values[0] && tint === values[1],
   );
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [samples, setSamples] = useState(true);
+  const material: GlassProps = {
+    glass: active < 0 ? true : (("L" + (active + 1)) as GlassLevel),
+    glassBlur: values[0],
+    glassTint: values[1],
+    glassRefraction: values[2],
+    glassColor: color.key,
+  };
   const [position, setPosition] = usePosition();
   const file = useRef<HTMLInputElement>(null);
   const drag = useRef<[number, number] | null>(null);
   useEffect(
     () => () => {
-      if (bg.startsWith("blob:")) URL.revokeObjectURL(bg);
+      if (bg.startsWith("blob:")) {
+        URL.revokeObjectURL(bg);
+        setFavorites((prev) => prev.filter((url) => url !== bg));
+      }
     },
     [bg],
   );
@@ -51,7 +65,7 @@ function App() {
     setPosition([0, 0]);
   }
   return (
-    <main className="relative isolate grid h-dvh min-h-[460px] place-items-center overflow-hidden text-white select-none">
+    <main className="relative isolate grid h-dvh min-h-[600px] place-items-center overflow-hidden text-white select-none">
       <img
         alt=""
         className="absolute inset-0 size-full object-cover"
@@ -159,100 +173,114 @@ function App() {
           </section>
         )}
       </header>
-      <GlassCard
-        key={bg}
-        live
-        blur={values[0]}
-        tint={values[1] / 100}
-        optics={{
-          // Keep the centre aligned with the photo and concentrate the bend near the rim.
-          bendMode: "radial",
-          bendDepth: 0.48,
-          bendCurve: 8,
-          refraction: values[2] / 100,
-          frostEdge: 0.3,
-          dispersion: 0.08,
-          light: 0.32,
-          rim: 0.52,
-          rimWidth: 0.5,
-          inner: 0.28,
-          reflection: 0.55,
-          cursorLight: true,
-          borderAlpha: 0,
-          outlineAlpha: 0.32,
-          outlineColor: "#ffffff",
-          outlineWidth: 0.85,
-          tintColor: color.hex,
-          saturation: 1.12,
-        }}
-        style={{
-          transform: "translate(" + position[0] + "px," + position[1] + "px)",
-        }}
-        className="widget relative w-[min(390px,90vw)] touch-none rounded-[38px] px-7 py-6 sm:px-8"
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          drag.current = [e.clientX - position[0], e.clientY - position[1]];
-        }}
-        onPointerMove={(e) => {
-          if (!drag.current) return;
-          const limit = (v: number, max: number) =>
-            Math.min(max, Math.max(-max, v));
-          setPosition([
-            limit(
-              e.clientX - drag.current[0],
-              (innerWidth - e.currentTarget.offsetWidth) / 2,
-            ),
-            limit(
-              e.clientY - drag.current[1],
-              Math.max(
-                0,
-                (innerHeight - e.currentTarget.offsetHeight) / 2 - 72,
-              ),
-            ),
-          ]);
-        }}
-        onLostPointerCapture={() => (drag.current = null)}
-        aria-label="天气示例，拖动查看折射"
+      <div
+        role="group"
+        aria-label="预览模式"
+        className="views surface absolute flex rounded-full p-1 text-sm"
       >
-        <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-[21px] font-medium">
-            杭州
-            <Navigation size={16} fill="currentColor" />
-          </h2>
-          <Move size={18} opacity={0.7} />
-        </div>
-        <div className="flex items-center justify-between pb-5">
-          <div className="text-[88px] leading-[1.12] font-extralight tracking-tighter">
-            24°
+        {["组件", "天气卡片"].map((name, i) => (
+          <button
+            type="button"
+            key={name}
+            className="rounded-full px-4 py-2 aria-pressed:bg-white aria-pressed:text-black"
+            aria-pressed={samples === (i === 0)}
+            onClick={() => setSamples(i === 0)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {samples ? (
+        <Samples
+          favorites={favorites}
+          setFavorites={setFavorites}
+          bg={bg}
+          change={setBg}
+          material={material}
+          label={
+            (active < 0
+              ? "自定义"
+              : "L" + (active + 1) + " " + glassLevels[active].name) +
+            " · " +
+            color.name +
+            " " +
+            color.hex
+          }
+        />
+      ) : (
+        <Card
+          key={bg}
+          {...material}
+          glassLive
+          style={{
+            transform: "translate(" + position[0] + "px," + position[1] + "px)",
+          }}
+          className="widget relative gap-0 w-[min(390px,90vw)] touch-none rounded-[38px] px-7 py-6 sm:px-8"
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag.current = [e.clientX - position[0], e.clientY - position[1]];
+          }}
+          onPointerMove={(e) => {
+            if (!drag.current) return;
+            const limit = (v: number, max: number) =>
+              Math.min(max, Math.max(-max, v));
+            setPosition([
+              limit(
+                e.clientX - drag.current[0],
+                (innerWidth - e.currentTarget.offsetWidth) / 2,
+              ),
+              limit(
+                e.clientY - drag.current[1],
+                Math.max(
+                  0,
+                  (innerHeight - e.currentTarget.offsetHeight) / 2 - 72,
+                ),
+              ),
+            ]);
+          }}
+          onLostPointerCapture={() => (drag.current = null)}
+          aria-label="天气示例，拖动查看折射"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-[21px] font-medium">
+              杭州
+              <Navigation size={16} fill="currentColor" />
+            </h2>
+            <Move size={18} opacity={0.7} />
           </div>
-          <div className="flex flex-col items-end">
-            <div className="relative h-14 w-19">
-              <div className="sun" />
-              <Cloud
-                className="absolute bottom-0 left-0 size-14"
-                fill="white"
-                color="white"
-                strokeWidth={1}
-              />
+          <div className="flex items-center justify-between pb-5">
+            <div className="text-[88px] leading-[1.12] font-extralight tracking-tighter">
+              24°
             </div>
-            <p className="text-lg">晴间多云</p>
-            <p className="text-sm">最高 27°　最低 18°</p>
+            <div className="flex flex-col items-end">
+              <div className="relative h-14 w-19">
+                <div className="sun" />
+                <Cloud
+                  className="absolute bottom-0 left-0 size-14"
+                  fill="white"
+                  color="white"
+                  strokeWidth={1}
+                />
+              </div>
+              <p className="text-lg">晴间多云</p>
+              <p className="text-sm">最高 27°　最低 18°</p>
+            </div>
           </div>
-        </div>
-        <div className="flex justify-between border-t border-white/35 pt-4">
-          {forecast.map((Icon, i) => (
-            <div className="grid justify-items-center gap-2" key={i}>
-              <span className="text-xs">{i ? 13 + i + ":00" : "现在"}</span>
-              <Icon
-                size={21}
-                strokeWidth={1.8}
-                color={Icon === Sun ? "#ffdc74" : "white"}
-              />
-              <span>{[24, 26, 27, 26, 24, 22][i]}°</span>
-            </div>
-          ))}
-        </div>
-      </GlassCard>
+          <div className="flex justify-between border-t border-white/35 pt-4">
+            {forecast.map((Icon, i) => (
+              <div className="grid justify-items-center gap-2" key={i}>
+                <span className="text-xs">{i ? 13 + i + ":00" : "现在"}</span>
+                <Icon
+                  size={21}
+                  strokeWidth={1.8}
+                  color={Icon === Sun ? "#ffdc74" : "white"}
+                />
+                <span>{[24, 26, 27, 26, 24, 22][i]}°</span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
       <nav
         aria-label="更换背景"
         className="surface absolute bottom-[5%] flex items-center gap-[min(2vw,8px)] rounded-full p-2 sm:gap-3 sm:p-3"

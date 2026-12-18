@@ -1,3 +1,4 @@
+import { splitGlass, type GlassProps } from "@/components/ui/glass";
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
@@ -42,11 +43,14 @@ function Button({
   variant = "default",
   size = "default",
   asChild = false,
-  ...props
+  children,
+  ...input
 }: React.ComponentProps<"button"> &
+  GlassProps &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
   }) {
+  const { props, host, layer, className: tone } = splitGlass(input);
   const Comp = asChild ? Slot.Root : "button";
 
   return (
@@ -54,9 +58,18 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(
+        buttonVariants({ variant, size }),
+        tone,
+        layer && "transition-transform active:scale-95",
+        className,
+      )}
       {...props}
-    />
+      {...host}
+    >
+      {layer}
+      {asChild ? <Slot.Slottable>{children}</Slot.Slottable> : children}
+    </Comp>
   );
 }
 

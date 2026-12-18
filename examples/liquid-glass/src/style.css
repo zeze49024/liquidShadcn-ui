@@ -38,9 +38,6 @@ header {
   box-shadow: 0 0 22px #ffc84977;
 }
 @media (max-height: 550px) {
-  .widget {
-    zoom: 0.79;
-  }
   header {
     padding: 8px 16px;
   }
@@ -58,13 +55,51 @@ header {
     overflow-y: auto;
   }
 }
-@media (max-width: 800px) and (max-height: 550px) {
-  .levels {
-    top: calc(100% - 2px);
-  }
+@media (max-height: 680px) {
   .widget {
     transform-origin: center;
-    translate: 0 16px;
-    zoom: 0.7;
+    zoom: 0.8;
   }
+}
+.views {
+  top: max(105px, 16%);
+}
+.samples {
+  text-shadow: 0 1px 6px #0004;
+}
+@media (max-width: 800px) {
+  .views {
+    top: 132px;
+  }
+  .samples,
+  .widget {
+    margin-top: 56px;
+  }
+}
+@media (max-height: 680px) {
+  .samples {
+    gap: 12px;
+    zoom: 0.86;
+  }
+  nav.surface {
+    bottom: 12px;
+  }
+}
+
+@media (max-width: 800px) and (max-height: 680px) {
+  .views {
+    top: 125px;
+  }
+  .samples,
+  .widget {
+    margin-top: 95px;
+  }
+}
+@media (max-width: 800px) and (max-height: 550px) {
+  .views {
+    top: 107px;
+  }
+}
+body:has([data-slot="dialog-content"]) .samples {
+  opacity: 0;
 }
