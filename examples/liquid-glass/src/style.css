@@ -103,3 +103,80 @@ header {
 body:has([data-slot="dialog-content"]) .samples {
   opacity: 0;
 }
+.compare {
+  margin-top: 40px;
+}
+.comparison-scene {
+  text-shadow: 0 1px 5px #0005;
+}
+.views {
+  top: min(14%, 120px);
+  z-index: 2;
+}
+@media (max-width: 800px) {
+  .views {
+    top: 130px;
+  }
+  .views button {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .compare {
+    margin-top: 60px;
+  }
+}
+@media (max-width: 600px) {
+  .comparison-scene {
+    padding: 20px 0;
+    gap: 18px;
+    border-radius: 20px;
+  }
+  .comparison-scene [data-slot="card"] {
+    width: 92%;
+    padding: 14px 4px;
+    border-radius: 17px;
+    gap: 4px;
+  }
+  .comparison-scene [data-slot="card"] span {
+    font-size: 11px;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    line-height: 16px;
+  }
+  .comparison-scene [data-slot="card"] strong {
+    font-size: 24px;
+  }
+  .comparison-scene > div:last-child {
+    flex-direction: column;
+    height: 108px;
+    align-items: center;
+  }
+  .comparison-scene button {
+    width: 40px;
+    height: 40px;
+  }
+  .compare .surface {
+    gap: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 700px) {
+  .compare {
+    gap: 10px;
+    margin-top: 70px;
+  }
+  .comparison-scene {
+    padding-block: 16px;
+    gap: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .views button {
+    padding-inline: 6px;
+  }
+  .views button.w-9 {
+    width: 28px;
+  }
+}

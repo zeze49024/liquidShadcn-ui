@@ -163,7 +163,7 @@ export type GlassLens = {
    * second at most. `live` takes it again while the glass moves, too. A picture that shows
    * something new does not replace the last one at once: the rim goes over to it (MIRROR.fade).
    */
-  reflection?: { paint: (around: CanvasRenderingContext2D, reach: number) => void; height: number; live?: boolean }
+  reflection?: { paint: (around: CanvasRenderingContext2D, reach: number) => void; height: number; live?: boolean; immediate?: boolean }
   /** Fine-tuning of the look. Every field defaults to the kit's own value, noted in brackets. */
   tune?: {
     /** × rim light [1] and × its line's thickness [1]. */
@@ -2381,7 +2381,7 @@ function createEngine(): GlassEngine | null {
     // The light turns in half-degree steps (one step is less than a level of rim light on an
     // 8-bit screen), and stays put while it is off: a cursor moving far away, or over glass
     // without cursor light, leaves the frame as it is.
-    const mix = m.cursorLight ? pointer.mix : 0
+    const mix = !m.cursorLight ? 0 : m.reflection?.immediate ? Number(pointer.active && !reduced.matches) : pointer.mix
     const aim = mix > 0 && d > 0.5 ? (Math.round(Math.atan2(dy, dx) * (360 / Math.PI)) * Math.PI) / 360 : -Math.PI / 2
     return { aim, mix }
   }
@@ -2781,13 +2781,13 @@ function createEngine(): GlassEngine | null {
       const ah = Math.max(2, Math.ceil((m.height + 2 * reach) * AROUND_SCALE))
       const now = performance.now()
       if (refresh || (f.live && repaint) || a.w !== aw || a.h !== ah || a.reach !== reach) a.due = true
-      if (a.due && a.w && v.around === 'moving' && !f.live) {
+      if (!f.immediate && a.due && a.w && v.around === 'moving' && !f.live) {
         // What surrounds it is still changing (see `around` on GlassView): the picture it has is
         // kept until that rests, and the one who said so says when.
-      } else if (a.due && a.w && busy && !f.live && now - a.at < AROUND_WAIT) {
+      } else if (!f.immediate && a.due && a.w && busy && !f.live && now - a.at < AROUND_WAIT) {
         // It waits for all to be still (see AROUND_WAIT): the picture it has is kept meanwhile.
         a.busy = true
-      } else if (a.due && a.w && now - a.at < AROUND_EVERY) {
+      } else if (!f.immediate && a.due && a.w && now - a.at < AROUND_EVERY) {
         if (!a.timer)
           a.timer = window.setTimeout(
             () => {
@@ -2815,7 +2815,7 @@ function createEngine(): GlassEngine | null {
         // goes on from what it shows on this frame. `live` glass takes one picture after another,
         // and goes from each to the next at an even pace, in the time between two.
         if (a.since && now - a.since >= a.over) settle(a)
-        const over = Math.max(0, f.live ? Math.min(MIRROR.fade, AROUND_EVERY) : MIRROR.fade)
+        const over = f.immediate ? 0 : Math.max(0, f.live ? Math.min(MIRROR.fade, AROUND_EVERY) : MIRROR.fade)
         const same = a.pic.tex !== null && a.w === aw && a.h === ah && a.reach === reach
         const glanced = over > 0 ? glanceOf(around.canvas) : null
         if (same && glanced && a.glance && unlike(glanced, a.glance) && mixerOf()) {
@@ -2825,7 +2825,7 @@ function createEngine(): GlassEngine | null {
           a.even = !!f.live
           a.dx = ((m.left - a.left) * AROUND_SCALE) / aw
           a.dy = (-(m.top - a.top) * AROUND_SCALE) / ah
-        } else if (!same) a.since = 0
+        } else if (!same || f.immediate) a.since = 0
         a.glance = glanced
         a.w = aw
         a.h = ah

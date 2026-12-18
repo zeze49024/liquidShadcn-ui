@@ -92,3 +92,62 @@ test("asChild preserves link semantics and a group shares one canvas", () => {
   assert.equal(group.match(/<canvas/g)?.length, 1);
   assert.match(render(h(Glass, { level: "L4", color: "rose" })), /#FF79AB/);
 });
+
+test("all 648 materials keep the same base settings across quality tiers", async () => {
+  const { resolveOptics } = await ui("glass");
+  for (const q of ["L", "M", "H"]) {
+    for (let i = 1; i <= 9; i++) {
+      const glass = q + i;
+      for (const { key, hex } of glassColors) {
+        const actual = resolveGlass({ glass, glassColor: key });
+        assert.deepEqual(actual, {
+          ...resolveGlass({ glass: "L" + i }),
+          color: hex,
+        });
+      }
+      const optical = resolveOptics({ glass });
+      assert.equal(optical.bendCurve, 8);
+      assert.equal(optical.bendDepth, 0.48);
+      assert.equal(optical.frostEdge, 0.3);
+      assert.equal(resolveOptics({ glass, glassCaustics: false }).caustic, 0);
+      assert.equal(resolveOptics({ glass, glassDispersion: 0 }).dispersion, 0);
+    }
+  }
+  for (const name of ["light", "fresnel", "mirror", "dispersion"]) {
+    const values = ["L3", "M3", "H3"].map(
+      (glass) => resolveOptics({ glass })[name] ?? 1,
+    );
+    assert(values[0] < values[1] && values[1] < values[2]);
+  }
+  const html = render(
+    h(
+      Button,
+      {
+        glass: "H9",
+        glassElastic: true,
+        glassDispersion: 0.17,
+        glassCaustics: true,
+      },
+      "H9",
+    ),
+  );
+  assert.match(html, /data-glass-level="H9"/);
+  assert.doesNotMatch(html, /glasselastic|glassdispersion|glasscaustics/i);
+});
+
+test("M/H request live reflection by default and blue uses the fixed palette value", async () => {
+  const { splitGlass } = await ui("glass");
+  for (const glass of ["L3", "M3", "H3"]) {
+    const { layer } = splitGlass({ glass, glassColor: "blue" });
+    assert.equal(layer.props.optics.tintColor, "#155DFC");
+    assert.equal(Boolean(layer.props.live), glass !== "L3");
+    assert.equal(
+      Boolean(layer.props.optics.realtimeReflection),
+      glass !== "L3",
+    );
+    assert.equal(
+      splitGlass({ glass, glassLive: false }).layer.props.live,
+      false,
+    );
+  }
+});

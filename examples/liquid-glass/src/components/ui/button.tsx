@@ -50,7 +50,13 @@ function Button({
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
   }) {
-  const { props, host, layer, className: tone } = splitGlass(input);
+  const {
+    props,
+    host,
+    layer,
+    elastic,
+    className: tone,
+  } = splitGlass(input, true);
   const Comp = asChild ? Slot.Root : "button";
 
   return (
@@ -61,7 +67,7 @@ function Button({
       className={cn(
         buttonVariants({ variant, size }),
         tone,
-        layer && "transition-transform active:scale-95",
+        layer && !elastic && "transition-transform active:scale-95",
         className,
       )}
       {...props}

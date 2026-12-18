@@ -20,7 +20,7 @@ export const glassColors = [
   { key: "ice", name: "冰蓝", hex: "#67DEFF" },
   { key: "sky", name: "天蓝", hex: "#299AF6" },
 
-  { key: "blue", name: "钴蓝", hex: "#285AED" },
+  { key: "blue", name: "钴蓝", hex: "#155DFC" },
   { key: "indigo", name: "靛蓝", hex: "#4036B5" },
   { key: "violet", name: "紫罗兰", hex: "#8547EB" },
   { key: "lavender", name: "薰衣草", hex: "#C39CFF" },

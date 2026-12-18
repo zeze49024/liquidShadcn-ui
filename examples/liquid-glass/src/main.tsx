@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Compare, qualities } from "./compare";
 import { Samples } from "./samples";
 import type { GlassLevel, GlassProps } from "@/components/ui/glass";
 import {
@@ -39,9 +40,10 @@ function App() {
     ({ blur, tint }) => blur === values[0] && tint === values[1],
   );
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [samples, setSamples] = useState(true);
+  const [mode, setMode] = useState(2);
+  const [quality, setQuality] = useState<(typeof qualities)[number]>("L");
   const material: GlassProps = {
-    glass: active < 0 ? true : (("L" + (active + 1)) as GlassLevel),
+    glass: (quality + (active < 0 ? 3 : active + 1)) as GlassLevel,
     glassBlur: values[0],
     glassTint: values[1],
     glassRefraction: values[2],
@@ -61,11 +63,12 @@ function App() {
   );
   function reset() {
     setValues(defaults);
+    setQuality("L");
     setColor(glassColors[0]);
     setPosition([0, 0]);
   }
   return (
-    <main className="relative isolate grid h-dvh min-h-[600px] place-items-center overflow-hidden text-white select-none">
+    <main className="relative isolate grid h-dvh min-h-[630px] place-items-center overflow-hidden text-white select-none">
       <img
         alt=""
         className="absolute inset-0 size-full object-cover"
@@ -74,7 +77,10 @@ function App() {
       <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between p-5 sm:px-10 sm:py-8">
         <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
           <Layers size={28} />
-          LiquidShadcn
+          LiquidShadcn{" "}
+          <small className="hidden text-xs font-medium min-[1080px]:block">
+            V1.01.0
+          </small>
         </h1>
         <Button
           aria-expanded={open}
@@ -99,7 +105,10 @@ function App() {
               }
               className="flex h-9 flex-1 items-center justify-center gap-1 rounded-full xl:px-3 text-sm whitespace-nowrap hover:bg-white/15 aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:[text-shadow:none]"
             >
-              <span className="text-xs font-semibold">L{index + 1}</span>
+              <span className="text-xs font-semibold">
+                {mode === 2 ? "" : quality}
+                {index + 1}
+              </span>
               <span className="hidden xl:inline">{name}</span>
             </button>
           ))}
@@ -111,7 +120,10 @@ function App() {
               <span>
                 {active < 0
                   ? "自定义"
-                  : "L" + (active + 1) + " · " + glassLevels[active].name}
+                  : (mode === 2 ? "等级 " : quality) +
+                    (active + 1) +
+                    " · " +
+                    glassLevels[active].name}
               </span>
             </div>
             <div className="mb-3 flex items-center justify-between">
@@ -178,19 +190,38 @@ function App() {
         aria-label="预览模式"
         className="views surface absolute flex rounded-full p-1 text-sm"
       >
-        {["组件", "天气卡片"].map((name, i) => (
+        {mode !== 2 && (
+          <>
+            <div role="group" aria-label="视觉质量" className="flex">
+              {qualities.map((q) => (
+                <button
+                  key={q}
+                  aria-pressed={quality === q}
+                  onClick={() => setQuality(q)}
+                  className="w-9 rounded-full font-semibold aria-pressed:bg-white aria-pressed:text-black"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+            <span className="mx-1 my-2 border-r border-white/35" />
+          </>
+        )}
+        {["组件", "天气卡片", "三档对比"].map((name, i) => (
           <button
             type="button"
             key={name}
             className="rounded-full px-4 py-2 aria-pressed:bg-white aria-pressed:text-black"
-            aria-pressed={samples === (i === 0)}
-            onClick={() => setSamples(i === 0)}
+            aria-pressed={mode === i}
+            onClick={() => setMode(i)}
           >
             {name}
           </button>
         ))}
       </div>
-      {samples ? (
+      {mode === 2 ? (
+        <Compare material={material} bg={bg} active={active} />
+      ) : mode === 0 ? (
         <Samples
           favorites={favorites}
           setFavorites={setFavorites}
@@ -200,7 +231,7 @@ function App() {
           label={
             (active < 0
               ? "自定义"
-              : "L" + (active + 1) + " " + glassLevels[active].name) +
+              : quality + (active + 1) + " " + glassLevels[active].name) +
             " · " +
             color.name +
             " " +
@@ -213,7 +244,7 @@ function App() {
           {...material}
           glassLive
           style={{
-            transform: "translate(" + position[0] + "px," + position[1] + "px)",
+            translate: position[0] + "px " + position[1] + "px",
           }}
           className="widget relative gap-0 w-[min(390px,90vw)] touch-none rounded-[38px] px-7 py-6 sm:px-8"
           onPointerDown={(e) => {

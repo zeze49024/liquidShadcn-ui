@@ -1,3 +1,4 @@
+import { HighLayer } from "./high-layer";
 import type { ComponentProps, CSSProperties } from "react";
 import {
   GlassLayer,
@@ -11,7 +12,8 @@ import {
 } from "@/lib/glass-levels";
 import { cn } from "@/lib/utils";
 
-export type GlassLevel = `L${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
+export type GlassQuality = "L" | "M" | "H";
+export type GlassLevel = `${GlassQuality}${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
 export type GlassColor = (typeof glassColors)[number]["key"] | `#${string}`;
 export type GlassProps = {
   glass?: boolean | GlassLevel;
@@ -20,6 +22,10 @@ export type GlassProps = {
   glassTint?: number;
   glassRefraction?: number;
   glassLive?: boolean;
+  glassBackdrop?: string;
+  glassDispersion?: number;
+  glassCaustics?: boolean;
+  glassElastic?: boolean;
 };
 
 const optics: GlassOptics = {
@@ -43,6 +49,55 @@ const optics: GlassOptics = {
   saturation: 1.12,
   shadow: 0,
 };
+
+// Presets alter the lighting and the rim independently of blur, tint and refraction.
+const profiles: Record<GlassQuality, GlassOptics> = {
+  L: optics,
+  M: {
+    ...optics,
+    realtimeReflection: true,
+    light: 0.49,
+    rim: 0.61,
+    rimWidth: 0.5,
+    inner: 0.31,
+    reflection: 1.06,
+    fresnel: 1.2,
+    caustic: 1.12,
+    mirror: 1.48,
+    bevel: 1.02,
+    dispersion: 0.12,
+    outlineAlpha: 0.26,
+  },
+  H: {
+    ...optics,
+    realtimeReflection: true,
+    light: 0.64,
+    rim: 0.66,
+    rimWidth: 0.52,
+    inner: 0.35,
+    reflection: 1.17,
+    fresnel: 1.55,
+    caustic: 1.42,
+    mirror: 1.75,
+    bevel: 1.06,
+    dispersion: 0.17,
+    outlineAlpha: 0.22,
+  },
+};
+
+export function resolveOptics({
+  glass,
+  glassDispersion,
+  glassCaustics,
+}: GlassProps) {
+  const quality = typeof glass === "string" ? (glass[0] as GlassQuality) : "L";
+  const preset = profiles[quality] ?? optics;
+  return {
+    ...preset,
+    dispersion: Math.max(0, glassDispersion ?? preset.dispersion ?? 0),
+    caustic: glassCaustics === false ? 0 : preset.caustic,
+  };
+}
 
 export function resolveGlass({
   glass,
@@ -69,6 +124,7 @@ export function resolveGlass({
 // Strip material options even when disabled, so they never reach the DOM.
 export function splitGlass<P extends GlassProps & { style?: CSSProperties }>(
   input: P,
+  button = false,
 ) {
   const {
     glass,
@@ -77,6 +133,10 @@ export function splitGlass<P extends GlassProps & { style?: CSSProperties }>(
     glassTint,
     glassRefraction,
     glassLive,
+    glassBackdrop,
+    glassDispersion,
+    glassCaustics,
+    glassElastic,
     ...props
   } = input;
   if (!glass) return { props, host: {}, layer: null, className: undefined };
@@ -87,9 +147,14 @@ export function splitGlass<P extends GlassProps & { style?: CSSProperties }>(
     glassTint,
     glassRefraction,
   });
+  const profile = resolveOptics({ glass, glassDispersion, glassCaustics });
+  const high = typeof glass === "string" && glass.startsWith("H");
+  const elastic = glassElastic ?? high;
+  const fusion = button && high && elastic;
   const filter = "blur(" + blur + "px) saturate(115%)";
   const host = {
     "data-glass-host": "",
+    "data-glass-plate": high ? "" : undefined,
     "data-glass-level": glass === true ? "L3" : glass,
     style: {
       backgroundColor:
@@ -99,21 +164,30 @@ export function splitGlass<P extends GlassProps & { style?: CSSProperties }>(
       ...input.style,
     },
   };
-  const layer = (
-    <GlassLayer
-      live={glassLive}
-      blur={blur}
-      tint={tint}
-      swell={false}
-      optics={{ ...optics, tintColor: color, refraction }}
-    />
+  const options = {
+    backdrop: glassBackdrop,
+    live: glassLive ?? profile.realtimeReflection,
+    blur,
+    tint,
+    optics: { ...profile, tintColor: color, refraction },
+  };
+  const layer = high ? (
+    <HighLayer {...options} fusion={fusion} elastic={elastic} />
+  ) : (
+    <GlassLayer {...options} swell={false} />
   );
   return {
     props,
     host,
     layer,
-    className:
+    elastic,
+    className: cn(
+      elastic &&
+        "motion-safe:transition-[scale] motion-safe:duration-200 motion-safe:ease-[cubic-bezier(.2,.85,.3,1.22)] motion-safe:hover:scale-[1.02] disabled:scale-100",
+      high &&
+        "has-[[data-glass-ready]]:bg-transparent! has-[[data-glass-ready]]:backdrop-filter-none! has-[[data-glass-tone=light]]:text-neutral-900",
       "isolate border-transparent text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current",
+    ),
   };
 }
 

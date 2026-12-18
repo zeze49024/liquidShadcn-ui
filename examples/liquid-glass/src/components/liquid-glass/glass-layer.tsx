@@ -76,6 +76,8 @@ export type GlassDroplet = 'none' | 'apart' | 'merged'
  * rebuilding it, so it can follow a slider. Colours and frost apply to clear glass.
  */
 export type GlassOptics = {
+  /** LiquidShadcn M/H: sample reflections without the idle delay or crossfade. */
+  realtimeReflection?: boolean
   /** Tint colour, any CSS colour. Default: white on a light page, black on a dark one. */
   tintColor?: string
   /** A line just inside the rim: its colour, opacity (0–1, default 0: none) and width in px (default 1). */
@@ -1002,6 +1004,7 @@ export function GlassLayer({
           // What the rim of clear glass mirrors: the page around it. Tinted glass mirrors nothing.
           reflection: !clear ? undefined : {
             height: sh,
+            immediate: o?.realtimeReflection,
             live,
             paint: (around, reach) => {
               const r = host.getBoundingClientRect()
@@ -1081,7 +1084,7 @@ export function GlassLayer({
                   // phone. It takes one once the scroll has ended instead, for what the scroll brought in.
                   // (Glass inside its picture takes the next one where it comes to rest, or at once
                   // when the colour of the page itself has changed: a theme.)
-                  const aged = now - page.at > (live ? 12 : 120)
+                  const aged = (live && o?.realtimeReflection) || now - page.at > (live ? 12 : 120)
                   const carried = rides && byScroll
                   const again = !!page.ctx && (page.stale || (holds ? recoloured : (moved && !rides) || (aged && !carried)))
                   clearTimeout(page.timer)
