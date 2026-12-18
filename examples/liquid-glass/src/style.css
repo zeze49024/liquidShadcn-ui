@@ -48,3 +48,23 @@ header {
     bottom: 6px;
   }
 }
+@media (max-width: 800px) {
+  .levels {
+    top: calc(100% - 10px);
+  }
+  .settings {
+    top: calc(100% + 42px);
+    max-height: calc(100dvh - 155px);
+    overflow-y: auto;
+  }
+}
+@media (max-width: 800px) and (max-height: 550px) {
+  .levels {
+    top: calc(100% - 2px);
+  }
+  .widget {
+    transform-origin: center;
+    translate: 0 16px;
+    zoom: 0.7;
+  }
+}

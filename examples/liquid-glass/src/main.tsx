@@ -15,15 +15,23 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/liquid-glass/glass-card";
+import {
+  defaultLevel,
+  defaultRefraction,
+  glassLevels,
+} from "@/lib/glass-levels";
 import "./style.css";
 
 const scenes = ["山湖", "雪峰", "公路", "日出", "海浪"];
-const defaults = [1.75, 22, 32];
+const defaults = [defaultLevel.blur, defaultLevel.tint, defaultRefraction];
 const forecast = [CloudSun, Sun, Sun, CloudSun, Cloud, CloudRain];
 function App() {
   const [bg, setBg] = useState("/0.jpg");
   const [open, setOpen] = useState(false);
-  const [values, setValues] = useState(defaults);
+  const [values, setValues] = useState<number[]>(defaults);
+  const active = glassLevels.findIndex(
+    ({ blur, tint }) => blur === values[0] && tint === values[1],
+  );
   const [position, setPosition] = usePosition();
   const file = useRef<HTMLInputElement>(null);
   const drag = useRef<[number, number] | null>(null);
@@ -56,8 +64,37 @@ function App() {
         >
           {open ? <X /> : <SlidersHorizontal />}材质调节
         </Button>
+        <div
+          role="group"
+          aria-label="玻璃等级"
+          className="levels surface absolute left-1/2 flex -translate-x-1/2 gap-1 rounded-full p-1"
+        >
+          {glassLevels.map(({ name, blur, tint }, index) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={active === index}
+              title={name + " · " + blur + " px / " + tint + "%"}
+              onClick={() =>
+                setValues(([, , refraction]) => [blur, tint, refraction])
+              }
+              className="flex h-9 items-center justify-center gap-1 rounded-full px-3 text-sm whitespace-nowrap hover:bg-white/15 aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:[text-shadow:none]"
+            >
+              <span className="text-xs font-semibold">L{index + 1}</span>
+              <span className="hidden lg:inline">{name}</span>
+            </button>
+          ))}
+        </div>
         {open && (
-          <section className="surface absolute top-full right-5 w-68 rounded-3xl p-5 text-sm sm:right-10">
+          <section className="settings surface absolute top-full right-5 w-68 rounded-3xl p-5 text-sm sm:right-10">
+            <div className="mb-4 flex justify-between border-b border-white/20 pb-3 font-medium">
+              玻璃等级
+              <span>
+                {active < 0
+                  ? "自定义"
+                  : "L" + (active + 1) + " · " + glassLevels[active].name}
+              </span>
+            </div>
             {["背景模糊", "染色浓度", "折射强度"].map((label, i) => (
               <label key={label} className="mb-4 block">
                 {label}
