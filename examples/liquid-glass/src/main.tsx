@@ -20,6 +20,7 @@ import {
   defaultRefraction,
   glassLevels,
 } from "@/lib/glass-levels";
+import { glassColors } from "@/lib/glass-colors";
 import "./style.css";
 
 const scenes = ["山湖", "雪峰", "公路", "日出", "海浪"];
@@ -27,6 +28,9 @@ const defaults = [defaultLevel.blur, defaultLevel.tint, defaultRefraction];
 const forecast = [CloudSun, Sun, Sun, CloudSun, Cloud, CloudRain];
 function App() {
   const [bg, setBg] = useState("/0.jpg");
+  const [color, setColor] = useState<(typeof glassColors)[number]>(
+    glassColors[0],
+  );
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<number[]>(defaults);
   const active = glassLevels.findIndex(
@@ -43,6 +47,7 @@ function App() {
   );
   function reset() {
     setValues(defaults);
+    setColor(glassColors[0]);
     setPosition([0, 0]);
   }
   return (
@@ -86,7 +91,7 @@ function App() {
           ))}
         </div>
         {open && (
-          <section className="settings surface absolute top-full right-5 w-68 rounded-3xl p-5 text-sm sm:right-10">
+          <section className="settings surface max-h-[calc(100dvh-125px)] overflow-y-auto absolute top-full right-5 w-68 rounded-3xl p-5 text-sm sm:right-10">
             <div className="mb-4 flex justify-between border-b border-white/20 pb-3 font-medium">
               玻璃等级
               <span>
@@ -94,6 +99,34 @@ function App() {
                   ? "自定义"
                   : "L" + (active + 1) + " · " + glassLevels[active].name}
               </span>
+            </div>
+            <div className="mb-3 flex items-center justify-between">
+              玻璃颜色
+              <span className="text-xs">
+                {color.name}　{color.hex}
+              </span>
+            </div>
+            <div
+              role="group"
+              aria-label="玻璃染色"
+              className="palette mb-4 grid grid-cols-6 gap-y-1"
+            >
+              {glassColors.map((item) => (
+                <button
+                  type="button"
+                  key={item.hex}
+                  title={item.name + " " + item.hex}
+                  aria-label={item.name}
+                  aria-pressed={color === item}
+                  onClick={() => setColor(item)}
+                  className="group grid h-9 place-items-center rounded-full"
+                >
+                  <span
+                    style={{ backgroundColor: item.hex }}
+                    className="size-6 rounded-full border border-white/25 shadow-sm transition-transform group-hover:scale-110 group-aria-pressed:outline-2 group-aria-pressed:outline-offset-2 group-aria-pressed:outline-white"
+                  />
+                </button>
+              ))}
             </div>
             {["背景模糊", "染色浓度", "折射强度"].map((label, i) => (
               <label key={label} className="mb-4 block">
@@ -149,7 +182,7 @@ function App() {
           outlineAlpha: 0.32,
           outlineColor: "#ffffff",
           outlineWidth: 0.85,
-          tintColor: "#29384a",
+          tintColor: color.hex,
           saturation: 1.12,
         }}
         style={{
@@ -198,6 +231,7 @@ function App() {
               <Cloud
                 className="absolute bottom-0 left-0 size-14"
                 fill="white"
+                color="white"
                 strokeWidth={1}
               />
             </div>
