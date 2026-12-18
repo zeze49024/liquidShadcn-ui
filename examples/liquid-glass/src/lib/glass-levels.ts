@@ -8,7 +8,7 @@ export const glassLevels = [
   { name: "浓雾", blur: 12, tint: 48 },
   { name: "深雾", blur: 12, tint: 54 },
   { name: "厚雾", blur: 12.25, tint: 64 },
-  { name: "重雾", blur: 14, tint: 64 },
+  { name: "重雾", blur: 14, tint: 72 },
 ] as const;
 
 export const defaultLevel = glassLevels[2];
