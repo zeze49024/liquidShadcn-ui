@@ -18,7 +18,7 @@ import { GlassCard } from "@/components/liquid-glass/glass-card";
 import "./style.css";
 
 const scenes = ["山湖", "雪峰", "公路", "日出", "海浪"];
-const defaults = [1.25, 19, 215];
+const defaults = [1.75, 22, 32];
 const forecast = [CloudSun, Sun, Sun, CloudSun, Cloud, CloudRain];
 function App() {
   const [bg, setBg] = useState("/0.jpg");
@@ -68,7 +68,7 @@ function App() {
                 <input
                   className="mt-2 block w-full accent-white"
                   type="range"
-                  max={[16, 85, 300][i]}
+                  max={[16, 85, 120][i]}
                   step={i ? 1 : 0.25}
                   value={values[i]}
                   onChange={(e) =>
@@ -95,18 +95,25 @@ function App() {
         blur={values[0]}
         tint={values[1] / 100}
         optics={{
-          bendMode: "bezel",
-          rimShine: 1,
-          zoom: 1.03,
-          bendDepth: 0.19,
+          // Keep the centre aligned with the photo and concentrate the bend near the rim.
+          bendMode: "radial",
+          bendDepth: 0.48,
+          bendCurve: 8,
           refraction: values[2] / 100,
-          dispersion: 0.26,
-          light: 0.35,
+          frostEdge: 0.3,
+          dispersion: 0.08,
+          light: 0.32,
+          rim: 0.52,
+          rimWidth: 0.5,
+          inner: 0.28,
+          reflection: 0.55,
           cursorLight: true,
-          borderColor: "#ffffff",
-          borderAlpha: 0.62,
-          borderWidth: 1.2,
-          saturation: 1.15,
+          borderAlpha: 0,
+          outlineAlpha: 0.32,
+          outlineColor: "#ffffff",
+          outlineWidth: 0.85,
+          tintColor: "#29384a",
+          saturation: 1.12,
         }}
         style={{
           transform: "translate(" + position[0] + "px," + position[1] + "px)",
