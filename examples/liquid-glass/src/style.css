@@ -1,0 +1,50 @@
+@import "tailwindcss";
+body {
+  background: #24303b;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+button,
+input {
+  cursor: pointer;
+}
+header,
+h2,
+.widget {
+  text-shadow: 0 2px 9px #09162866;
+}
+header {
+  background: linear-gradient(#0004, transparent);
+}
+.widget {
+  cursor: grab;
+}
+.widget:active {
+  cursor: grabbing;
+}
+.surface {
+  background: #16222d66;
+  border: 1px solid #ffffff52;
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: 0 8px 30px #0002;
+}
+.sun {
+  position: absolute;
+  right: 3px;
+  top: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(#ffe676, #ffa720);
+  box-shadow: 0 0 22px #ffc84977;
+}
+@media (max-height: 550px) {
+  .widget {
+    zoom: 0.79;
+  }
+  header {
+    padding: 8px 16px;
+  }
+  nav.surface {
+    bottom: 6px;
+  }
+}
