@@ -12,6 +12,6 @@
 
 ## 材质预设
 
-顶部 L1–L5 只切换模糊和染色浓度。默认 L3、蓝灰、折射强度 25%。在右上角「材质调节」中选择 24 种颜色，手动修改折射后切换等级仍会保留该值。参数见 [等级](src/lib/glass-levels.ts) 和 [色板](src/lib/glass-colors.ts)。
+顶部 L1–L9 只切换模糊和染色浓度。默认 L3、蓝灰、折射强度 25%。在右上角「材质调节」中选择 24 种颜色，手动修改折射后切换等级仍会保留该值。参数见 [等级](src/lib/glass-levels.ts) 和 [色板](src/lib/glass-colors.ts)。
 
-![L5 玫瑰粉](palette.jpg)
+![L6 玫瑰粉](palette.jpg)

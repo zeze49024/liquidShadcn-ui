@@ -72,7 +72,7 @@ function App() {
         <div
           role="group"
           aria-label="玻璃等级"
-          className="levels surface absolute left-1/2 flex -translate-x-1/2 gap-1 rounded-full p-1"
+          className="levels surface absolute left-1/2 flex w-[min(94vw,392px)] -translate-x-1/2 gap-0 min-[420px]:gap-1 xl:w-max rounded-full p-1"
         >
           {glassLevels.map(({ name, blur, tint }, index) => (
             <button
@@ -83,10 +83,10 @@ function App() {
               onClick={() =>
                 setValues(([, , refraction]) => [blur, tint, refraction])
               }
-              className="flex h-9 items-center justify-center gap-1 rounded-full px-3 text-sm whitespace-nowrap hover:bg-white/15 aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:[text-shadow:none]"
+              className="flex h-9 flex-1 items-center justify-center gap-1 rounded-full xl:px-3 text-sm whitespace-nowrap hover:bg-white/15 aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:[text-shadow:none]"
             >
               <span className="text-xs font-semibold">L{index + 1}</span>
-              <span className="hidden lg:inline">{name}</span>
+              <span className="hidden xl:inline">{name}</span>
             </button>
           ))}
         </div>
