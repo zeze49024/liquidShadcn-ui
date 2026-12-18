@@ -3,7 +3,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --test glass.test.mjs"
+    "test": "node --test glass.test.mjs",
+    "preview": "vite preview"
   },
   "license": "MIT",
   "type": "module",
@@ -26,5 +27,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.4"
-  }
+  },
+  "version": "1.0.0",
+  "displayVersion": "V1.00.0"
 }
